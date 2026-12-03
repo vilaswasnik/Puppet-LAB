@@ -1,0 +1,43 @@
+name: puppet-lab
+
+services:
+  puppet:
+    image: puppet/puppetserver:latest
+    hostname: puppet
+    environment:
+      PUPPETSERVER_HOSTNAME: puppet
+      DNS_ALT_NAMES: puppet,puppetserver
+      AUTOSIGN: true
+    ports:
+      - "8140:8140"
+    volumes:
+      - ./puppet/code:/etc/puppetlabs/code
+      - puppet-ssl:/etc/puppetlabs/puppet/ssl
+      - puppet-ca:/etc/puppetlabs/puppetserver/ca
+      - puppet-server-data:/opt/puppetlabs/server/data/puppetserver
+    networks:
+      - puppet
+
+  client190:
+    build:
+      context: ./agent
+    hostname: client190
+    environment:
+      PUPPET_CERTNAME: client190
+      PUPPET_SERVER: puppet
+    volumes:
+      - client190-ssl:/etc/puppetlabs/puppet/ssl
+    depends_on:
+      - puppet
+    networks:
+      - puppet
+
+networks:
+  puppet:
+    driver: bridge
+
+volumes:
+  puppet-ssl:
+  puppet-ca:
+  puppet-server-data:
+  client190-ssl:
