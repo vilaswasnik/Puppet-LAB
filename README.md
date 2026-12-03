@@ -14,12 +14,16 @@ manages `/root/test.yml` and ensures the `httpd` package is installed.
 ## Start
 
 ```bash
-make up
+./setup.sh
 docker compose ps
 ```
 
-Wait until Puppet Server and the agent are running. The agent is configured to
-autosign in this isolated lab.
+The script builds the agent image, starts Puppet Server, validates the
+manifest, previews and applies the catalog, starts the agent, and verifies the
+managed file and package. Docker and the Docker Compose v2 plugin are required.
+The isolated lab uses certificate autosigning.
+
+To start the stack without running the setup checks, use `make up`.
 
 ## Open the Puppet Server endpoint
 
